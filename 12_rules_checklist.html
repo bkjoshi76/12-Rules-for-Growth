@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>12 Rules for Growth</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Chosen Palette: Energetic & Focused -->
+    <!-- Application Structure Plan: The SPA is structured as a vertical-scrolling page with distinct sections: a main heading, an interactive checklist of the 12 rules, a data visualization of the completion rate, and a section for exploring each rule in detail. This structure was chosen to provide a clear user flow. The checklist at the top allows for quick interaction and progress tracking, while the detailed sections below offer a deep dive into each principle, providing both a high-level overview and in-depth content. -->
+    <!-- Visualization & Content Choices: Checklist -> Goal: Inform/Organize -> Viz: Interactive list with checkboxes & progress bar -> Interaction: Click checkbox to update progress -> Justification: Provides a clear, actionable way for users to track their progress and see their completion rate. | Completion Chart -> Goal: Inform/Visualize -> Viz: Donut chart (Chart.js) -> Interaction: N/A (reflects state) -> Justification: A simple donut chart is a highly effective way to visualize a part-to-whole relationship (completed vs. total rules), offering a quick visual summary. All visuals are built with HTML/Tailwind and Chart.js, confirming NO SVG/Mermaid. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f7f9;
+        }
+        .text-primary {
+            color: #3b82f6; /* Blue-500 */
+        }
+        .bg-primary {
+            background-color: #3b82f6;
+        }
+        .shadow-soft {
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.08);
+        }
+    </style>
+</head>
+<body class="text-gray-900">
+
+    <div class="container mx-auto p-4 md:p-8">
+        <header class="text-center my-8 md:my-12">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-primary tracking-tight">12 Rules for Growth</h1>
+            <p class="mt-2 text-lg md:text-xl text-gray-600 font-medium">A checklist to guide you from average to excellence.</p>
+        </header>
+
+        <section id="infographic-section" class="bg-white p-6 md:p-10 rounded-xl shadow-soft mb-12">
+            <div class="flex flex-col md:flex-row items-center justify-between">
+                <div class="md:w-1/2 mb-8 md:mb-0 md:pr-8">
+                    <h2 class="text-2xl font-bold mb-4">Your Progress</h2>
+                    <p class="text-gray-600 mb-4">Check off each rule as you implement it. This chart visualizes your commitment to personal growth.</p>
+                    <div class="flex items-center space-x-4 mb-4">
+                        <span id="completed-count" class="text-4xl font-bold text-primary">0</span>
+                        <span class="text-4xl text-gray-300">/</span>
+                        <span class="text-4xl font-bold text-gray-500">12</span>
+                        <span class="text-lg font-medium text-gray-500">Rules Completed</span>
+                    </div>
+                </div>
+                <div class="md:w-1/2 flex justify-center items-center">
+                    <div class="relative w-64 h-64">
+                        <canvas id="progressChart"></canvas>
+                        <div id="chart-label" class="absolute inset-0 flex items-center justify-center text-3xl font-bold text-primary">0%</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="checklist-section" class="bg-white p-6 md:p-10 rounded-xl shadow-soft mb-12">
+            <h2 class="text-2xl font-bold mb-6">The Checklist</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Each rule will be a clickable item -->
+                <div class="rule-item p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors duration-200" data-rule="1">
+                    <h3 class="font-bold text-lg">1. Reject the Average Life</h3>
+                    <p class="text-gray-500 mt-1 text-sm">Make a conscious choice to not be mediocre.</p>
+                </div>
+                <div class="rule-item p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors duration-200" data-rule="2">
+                    <h3 class="font-bold text-lg">2. Commit to Excellence</h3>
+                    <p class="text-gray-500 mt-1 text-sm">Set high standards in every area of your life.</p>
+                </div>
+                <div class="rule-item p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors duration-200" data-rule="3">
+                    <h3 class="font-bold text-lg">3. Standards Create Identity</h3>
+                    <p class="text-gray-500 mt-1 text-sm">Your standards define who you are.</p>
+                </div>
+                <div class="rule-item p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors duration-200" data-rule="4">
+                    <h3 class="font-bold text-lg">4. Project-Based Learning</h3>
+                    <p class="text-gray-500 mt-1 text-sm">Learn through building, not just consuming content.</p>
+                </div>
+                <div class="rule-item p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors duration-200" data-rule="5">
+                    <h3 class="font-bold text-lg">5. Daily Levers</h3>
+                    <p class="text-gray-500 mt-1 text-sm">Identify and pull the few actions that have the biggest impact.</p>
+                </div>
+                <div class="rule-item p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors duration-200" data-rule="6">
+                    <h3 class="font-bold text-lg">6. Deep Generalist</h3>
+                    <p class="text-gray-500 mt-1 text-sm">Have broad knowledge and a few areas of deep expertise.</p>
+                </div>
+                <div class="rule-item p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors duration-200" data-rule="7">
+                    <h3 class="font-bold text-lg">7. Entrepreneurship as a Spiritual Journey</h3>
+                    <p class="text-gray-500 mt-1 text-sm">Your business is a vehicle for personal growth and value creation.</p>
+                </div>
+                <div class="rule-item p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors duration-200" data-rule="8">
+                    <h3 class="font-bold text-lg">8. Become a Creator</h3>
+                    <p class="text-gray-500 mt-1 text-sm">Create and share your solutions to your own problems.</p>
+                </div>
+                <div class="rule-item p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors duration-200" data-rule="9">
+                    <h3 class="font-bold text-lg">9. Uncertainty is Signal, Not Noise</h3>
+                    <p class="text-gray-500 mt-1 text-sm">View uncertainty as a sign of progress, not a reason to stop.</p>
+                </div>
+                <div class="rule-item p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors duration-200" data-rule="10">
+                    <h3 class="font-bold text-lg">10. Engineer Enthusiasm</h3>
+                    <p class="text-gray-500 mt-1 text-sm">Fill your life with what energizes you and eliminate what drains you.</p>
+                </div>
+                <div class="rule-item p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors duration-200" data-rule="11">
+                    <h3 class="font-bold text-lg">11. Practice Self-Experimentation</h3>
+                    <p class="text-gray-500 mt-1 text-sm">Try different things to find what works for you.</p>
+                </div>
+                <div class="rule-item p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition-colors duration-200" data-rule="12">
+                    <h3 class="font-bold text-lg">12. Embrace Mistakes</h3>
+                    <p class="text-gray-500 mt-1 text-sm">See failures as essential parts of the learning process.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="details-section" class="bg-white p-6 md:p-10 rounded-xl shadow-soft">
+            <h2 class="text-2xl font-bold mb-6">Rule Details</h2>
+            <div id="rule-details-content" class="text-gray-600">
+                <p>Click on any rule above to see its detailed description and how to apply it.</p>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const rules = {
+            '1': {
+                title: 'Reject the Average Life',
+                description: 'This is the foundational principle. Rejecting a boring, regular existence acts as a powerful motivator to commit to change and personal growth.',
+                action: 'Identify and write down what you find "average" about your life, and what a life of excellence would look like instead.'
+            },
+            '2': {
+                title: 'Commit to Excellence',
+                description: 'Once you reject the average, you must commit to a life of excellence. This means setting high standards for yourself in every area of your life, from your work and health to your relationships.',
+                action: 'For one specific area of your life (e.g., fitness, a project), define what "excellence" means to you. Set a concrete, high standard to achieve.'
+            },
+            '3': {
+                title: 'Standards Create Identity',
+                description: 'Your standards are not just goals; they define who you are. High standards will continuously push you to improve and see anything less than your best as unacceptable, shaping a new and better identity for yourself.',
+                action: 'Choose one small habit you want to improve (e.g., waking up earlier, daily reading). Set a high standard for it (e.g., 5 days a week) and hold yourself accountable.'
+            },
+            '4': {
+                title: 'Project-Based Learning',
+                description: 'The best way to acquire new skills is through hands-on, practical projects. This method is far more effective than passive learning and directly applies knowledge in a meaningful way.',
+                action: 'Identify a new skill you want to learn. Find a small project that requires you to use that skill and commit to building it from start to finish.'
+            },
+            '5': {
+                title: 'Daily Levers',
+                description: 'To make real progress, focus on the one to three "daily levers" that have the biggest impact and move you closer to your goals. These are the high-leverage actions that create the most value.',
+                action: 'At the start of each day, identify your top 3 most impactful tasks. Prioritize completing these before anything else.'
+            },
+            '6': {
+                title: 'Become a Deep Generalist',
+                description: 'In today\'s world, having a broad range of skills (generalist) combined with deep expertise in a few key areas (specialist) is a powerful combination for success.',
+                action: 'Identify one new, complementary skill you want to learn that is outside your main area of expertise and begin a project to learn it.'
+            },
+            '7': {
+                title: 'Entrepreneurship is a Spiritual Journey',
+                description: 'Entrepreneurship is more than just making money; it is a journey of self-discovery, growth, and creating value for others. It is a path to becoming a better person.',
+                action: 'Even if you are not an entrepreneur, view your work through the lens of creating value for others. What problem are you solving for your team or customer?'
+            },
+            '8': {
+                title: 'Become a Creator',
+                description: 'In the digital age, everyone can be a creator. By solving your own problems and sharing your solutions, you can build a successful life and business.',
+                action: 'Document a problem you recently solved at work or in your personal life. Write a short guide or create a video about your solution to share with others.'
+            },
+            '9': {
+                title: 'Uncertainty is Signal, Not Noise',
+                description: 'Do not fear uncertainty. Instead, embrace it as a "signal" that you are pushing the boundaries of your comfort zone and are on a path of growth.',
+                action: 'The next time you feel uncertain about a task or decision, instead of avoiding it, write down what the uncertainty is signaling to you about your growth.'
+            },
+            '10': {
+                title: 'Engineer Enthusiasm',
+                description: 'To live a happy and successful life, you must "engineer enthusiasm." This means identifying the activities that energize you and filling your days with them while eliminating things that drain you.',
+                action: 'Make a list of 5 activities that energize you. Plan to do at least one of them every day this week.'
+            },
+            '11': {
+                title: 'Practice Self-Experimentation',
+                description: 'The only way to find what truly works for you is through "self-experimentation." Try different approaches, learn from the outcomes, and constantly iterate on your strategies.',
+                action: 'Choose a new daily habit to try for the next 7 days. At the end of the week, evaluate its impact on your productivity and well-being.'
+            },
+            '12': {
+                title: 'Embrace Mistakes',
+                description: 'Mistakes are an essential part of the learning process. By embracing them and learning from them, you can accelerate your growth and achieve your goals faster.',
+                action: 'Identify a recent mistake you made. Instead of dwelling on it, write down 3 specific lessons you learned from it.'
+            }
+        };
+
+        const ruleItems = document.querySelectorAll('.rule-item');
+        const completedCountEl = document.getElementById('completed-count');
+        const chartLabelEl = document.getElementById('chart-label');
+        const ruleDetailsContentEl = document.getElementById('rule-details-content');
+        
+        let completedRules = new Set();
+        const totalRules = 12;
+
+        let chart = null;
+
+        function updateChart() {
+            const completed = completedRules.size;
+            const percentage = Math.round((completed / totalRules) * 100);
+            
+            completedCountEl.textContent = completed;
+            chartLabelEl.textContent = `${percentage}%`;
+
+            if (chart) {
+                chart.data.datasets[0].data = [completed, totalRules - completed];
+                chart.update();
+            } else {
+                const ctx = document.getElementById('progressChart').getContext('2d');
+                chart = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        datasets: [{
+                            data: [completed, totalRules - completed],
+                            backgroundColor: ['#3b82f6', '#e5e7eb'],
+                            borderWidth: 0,
+                        }],
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '80%',
+                        plugins: {
+                            tooltip: {
+                                enabled: false,
+                            },
+                        },
+                    },
+                });
+            }
+        }
+
+        function renderRuleDetails(ruleId) {
+            const rule = rules[ruleId];
+            if (rule) {
+                ruleDetailsContentEl.innerHTML = `
+                    <div class="p-6 md:p-8 bg-gray-50 rounded-lg">
+                        <h3 class="text-2xl md:text-3xl font-bold text-primary mb-3">${rule.title}</h3>
+                        <p class="text-gray-800 mb-4">${rule.description}</p>
+                        <h4 class="text-lg font-semibold text-gray-700 mb-2">How to Apply It:</h4>
+                        <p class="text-gray-600">${rule.action}</p>
+                    </div>
+                `;
+            }
+        }
+
+        ruleItems.forEach(item => {
+            item.addEventListener('click', function() {
+                const ruleId = this.dataset.rule;
+                
+                if (completedRules.has(ruleId)) {
+                    completedRules.delete(ruleId);
+                    this.classList.remove('bg-primary', 'text-white', 'border-primary');
+                    this.classList.add('bg-white', 'text-gray-900', 'border-gray-200');
+                    this.querySelector('p').classList.remove('text-gray-200');
+                    this.querySelector('p').classList.add('text-gray-500');
+                } else {
+                    completedRules.add(ruleId);
+                    this.classList.remove('bg-white', 'text-gray-900', 'border-gray-200');
+                    this.classList.add('bg-primary', 'text-white', 'border-primary');
+                    this.querySelector('p').classList.remove('text-gray-500');
+                    this.querySelector('p').classList.add('text-gray-200');
+                }
+                updateChart();
+                renderRuleDetails(ruleId);
+            });
+        });
+        
+        updateChart();
+    </script>
+</body>
+</html>
